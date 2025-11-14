@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-R" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guerra de Elementos</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Clases para mostrar/ocultar pantallas */
+        .pantalla {
+            display: none;
+        }
+        .pantalla.activa {
+            display: block;
+        }
+        /* Transiciones suaves */
+        button, .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-2xl mx-auto">
+
+        <!-- Pantalla 1: Selección de Nivel -->
+        <div id="level-select-screen" class="pantalla activa bg-gray-800 p-8 rounded-lg shadow-xl">
+            <h1 class="text-4xl font-black text-center mb-2 text-cyan-400">Guerra de Elementos</h1>
+            <p class="text-center text-lg text-gray-300 mb-8">Selecciona un nivel para empezar la batalla.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="level-buttons-container">
+                <!-- Los botones de nivel se generarán aquí -->
+            </div>
+        </div>
+
+        <!-- Pantalla 2: Juego -->
+        <div id="game-screen" class="pantalla">
+            <!-- Marcador -->
+            <div class="grid grid-cols-2 gap-4 bg-gray-800 p-4 rounded-lg shadow-lg mb-6">
+                <div class="text-center">
+                    <span class="text-sm text-cyan-400">Equipo 1</span>
+                    <span id="score-team1" class="text-3xl font-bold block">0</span>
+                </div>
+                <div class="text-center">
+                    <span class="text-sm text-orange-400">Equipo 2</span>
+                    <span id="score-team2" class="text-3xl font-bold block">0</span>
+                </div>
+                <div class="text-center">
+                    <span class="text-sm text-green-400">Equipo 3</span>
+                    <span id="score-team3" class="text-3xl font-bold block">0</span>
+                </div>
+                <div class="text-center">
+                    <span class="text-sm text-pink-400">Equipo 4</span>
+                    <span id="score-team4" class="text-3xl font-bold block">0</span>
+                </div>
+                <div class="col-span-2 text-center border-t border-gray-700 pt-3 mt-2">
+                     <span class="text-xl font-bold text-gray-400">Nivel</span>
+                     <span id="level-display" class="text-2xl font-black block text-white">1</span>
+                </div>
+            </div>
+
+            <!-- Área de Pregunta -->
+            <div class="bg-gray-800 p-8 rounded-lg shadow-xl">
+                <div class="text-center mb-6">
+                    <h2 id="turn-indicator" class="text-2xl font-bold transition-colors duration-300">Turno del Equipo 1</h2>
+                    <p id="question-counter" class="text-gray-400">Pregunta 1 / 12</p>
+                </div>
+                
+                <h3 id="question-text" class="text-2xl font-semibold text-center mb-8 min-h-[60px]">
+                    ¿Cuál es el símbolo del Hidrógeno?
+                </h3>
+
+                <!-- Contenedor para Opciones Múltiples (oculto por defecto) -->
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8" style="display: none;">
+                    <!-- Opciones se generan aquí -->
+                </div>
+
+                <!-- Contenedor para Entrada de Texto (oculto por defecto) -->
+                <div id="input-container" class="mt-8" style="display: none;">
+                    <label for="answer-input" class="block text-sm font-medium text-gray-400 mb-2">Escribe tu respuesta (no distingue mayúsculas):</label>
+                    <input type="text" id="answer-input" class="w-full bg-gray-700 text-white p-3 rounded-lg text-lg border border-gray-600 focus:ring-2 focus:ring-cyan-500 focus:outline-none" autocomplete="off" autocapitalize="none">
+                    <button id="submit-answer-button" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg text-lg mt-4">
+                        Enviar Respuesta
+                    </button>
+                </div>
+
+                <!-- Mensaje de Feedback (oculto) -->
+                <div id="message-popup" class="hidden fixed inset-0 bg-gray-900 bg-opacity-80 flex items-center justify-center z-50">
+                    <div class="bg-gray-700 p-8 rounded-lg shadow-xl text-center">
+                        <h4 id="message-title" class="text-3xl font-bold mb-4">¡Correcto!</h4>
+                        <p id="message-body" class="text-lg">Ganas 1 punto.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Pantalla 3: Fin de Nivel -->
+        <div id="level-end-screen" class="pantalla text-center bg-gray-800 p-8 rounded-lg shadow-xl">
+            <h2 class="text-3xl font-bold mb-4">Fin del Nivel</h2>
+            <p id="winner-message" class="text-2xl font-semibold text-cyan-400 mb-6">¡El Equipo 1 Gana!</p>
+            
+            <div class="grid grid-cols-2 gap-6 bg-gray-700 p-6 rounded-lg mb-8">
+                <div class="text-center">
+                    <span class="text-lg text-cyan-400">Equipo 1</span>
+                    <span id="final-score-team1" class="text-4xl font-bold block">0</span>
+                </div>
+                <div class="text-center">
+                    <span class="text-lg text-orange-400">Equipo 2</span>
+                    <span id="final-score-team2" class="text-4xl font-bold block">0</span>
+                </div>
+                <div class="text-center">
+                    <span class="text-lg text-green-400">Equipo 3</span>
+                    <span id="final-score-team3" class="text-4xl font-bold block">0</span>
+                </div>
+                <div class="text-center">
+                    <span class="text-lg text-pink-400">Equipo 4</span>
+                    <span id="final-score-team4" class="text-4xl font-bold block">0</span>
+                </div>
+            </div>
+
+            <button id="next-level-button" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg text-lg mb-4">
+                Siguiente Nivel
+            </button>
+            <button id="menu-button" class="w-full bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg text-lg">
+                Volver al Menú
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- BASE DE DATOS DE ELEMENTOS ---
+        const elementData = [
+            { levelName: "Grupo 1: Alcalinos",
+              group: 1,
+              elements: [
+                { name: "Hidrógeno", symbol: "H", period: 1 },
+                { name: "Litio", symbol: "Li", period: 2 },
+                { name: "Sodio", symbol: "Na", period: 3 },
+                { name: "Potasio", symbol: "K", period: 4 },
+                { name: "Rubidio", symbol: "Rb", period: 5 },
+                { name: "Cesio", symbol: "Cs", period: 6 },
+                { name: "Francio", symbol: "Fr", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 2: Alcalinotérreos",
+              group: 2,
+              elements: [
+                { name: "Berilio", symbol: "Be", period: 2 },
+                { name: "Magnesio", symbol: "Mg", period: 3 },
+                { name: "Calcio", symbol: "Ca", period: 4 },
+                { name: "Estroncio", symbol: "Sr", period: 5 },
+                { name: "Bario", symbol: "Ba", period: 6 },
+                { name: "Radio", symbol: "Ra", period: 7 }
+              ]
+            },
+            // --- NUEVOS GRUPOS AÑADIDOS ---
+            { levelName: "Grupo 3: Familia del Escandio",
+              group: 3,
+              elements: [
+                { name: "Escandio", symbol: "Sc", period: 4 },
+                { name: "Itrio", symbol: "Y", period: 5 },
+                { name: "Lantano", symbol: "La", period: 6 },
+                { name: "Actinio", symbol: "Ac", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 4: Familia del Titanio",
+              group: 4,
+              elements: [
+                { name: "Titanio", symbol: "Ti", period: 4 },
+                { name: "Zirconio", symbol: "Zr", period: 5 },
+                { name: "Hafnio", symbol: "Hf", period: 6 },
+                { name: "Rutherfordio", symbol: "Rf", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 5: Familia del Vanadio",
+              group: 5,
+              elements: [
+                { name: "Vanadio", symbol: "V", period: 4 },
+                { name: "Niobio", symbol: "Nb", period: 5 },
+                { name: "Tántalo", symbol: "Ta", period: 6 },
+                { name: "Dubnio", symbol: "Db", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 6: Familia del Cromo",
+              group: 6,
+              elements: [
+                { name: "Cromo", symbol: "Cr", period: 4 },
+                { name: "Molibdeno", symbol: "Mo", period: 5 },
+                { name: "Wolframio", symbol: "W", period: 6 },
+                { name: "Seaborgio", symbol: "Sg", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 7: Familia del Manganeso",
+              group: 7,
+              elements: [
+                { name: "Manganeso", symbol: "Mn", period: 4 },
+                { name: "Tecnecio", symbol: "Tc", period: 5 },
+                { name: "Renio", symbol: "Re", period: 6 },
+                { name: "Bohrio", symbol: "Bh", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 8: Familia del Hierro",
+              group: 8,
+              elements: [
+                { name: "Hierro", symbol: "Fe", period: 4 },
+                { name: "Rutenio", symbol: "Ru", period: 5 },
+                { name: "Osmio", symbol: "Os", period: 6 },
+                { name: "Hasio", symbol: "Hs", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 9: Familia del Cobalto",
+              group: 9,
+              elements: [
+                { name: "Cobalto", symbol: "Co", period: 4 },
+                { name: "Rodio", symbol: "Rh", period: 5 },
+                { name: "Iridio", symbol: "Ir", period: 6 },
+                { name: "Meitnerio", symbol: "Mt", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 10: Familia del Níquel",
+              group: 10,
+              elements: [
+                { name: "Níquel", symbol: "Ni", period: 4 },
+                { name: "Paladio", symbol: "Pd", period: 5 },
+                { name: "Platino", symbol: "Pt", period: 6 },
+                { name: "Darmstatio", symbol: "Ds", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 11: Familia del Cobre",
+              group: 11,
+              elements: [
+                { name: "Cobre", symbol: "Cu", period: 4 },
+                { name: "Plata", symbol: "Ag", period: 5 },
+                { name: "Oro", symbol: "Au", period: 6 },
+                { name: "Roentgenio", symbol: "Rg", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 12: Familia del Zinc",
+              group: 12,
+              elements: [
+                { name: "Zinc", symbol: "Zn", period: 4 },
+                { name: "Cadmio", symbol: "Cd", period: 5 },
+                { name: "Mercurio", symbol: "Hg", period: 6 },
+                { name: "Copernicio", symbol: "Cn", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 13: Térreos",
+              group: 13,
+              elements: [
+                { name: "Boro", symbol: "B", period: 2 },
+                { name: "Aluminio", symbol: "Al", period: 3 },
+                { name: "Galio", symbol: "Ga", period: 4 },
+                { name: "Indio", symbol: "In", period: 5 },
+                { name: "Talio", symbol: "Tl", period: 6 },
+                { name: "Nihonio", symbol: "Nh", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 14: Carbonoideos",
+              group: 14,
+              elements: [
+                { name: "Carbono", symbol: "C", period: 2 },
+                { name: "Silicio", symbol: "Si", period: 3 },
+                { name: "Germanio", symbol: "Ge", period: 4 },
+                { name: "Estaño", symbol: "Sn", period: 5 },
+                { name: "Plomo", symbol: "Pb", period: 6 },
+                { name: "Flerovio", symbol: "Fl", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 15: Nitrogenoideos",
+              group: 15,
+              elements: [
+                { name: "Nitrógeno", symbol: "N", period: 2 },
+                { name: "Fósforo", symbol: "P", period: 3 },
+                { name: "Arsénico", symbol: "As", period: 4 },
+                { name: "Antimonio", symbol: "Sb", period: 5 },
+                { name: "Bismuto", symbol: "Bi", period: 6 },
+                { name: "Moscovio", symbol: "Mc", period: 7 }
+              ]
+            },
+            { levelName: "Grupo 16: Anfígenos",
+              group: 16,
+              elements: [
+                { name: "Oxígeno", symbol: "O", period: 2 },
+                { name: "Azufre", symbol: "S", period: 3 },
+                { name: "Selenio", symbol: "Se", period: 4 },
+                { name: "Telurio", symbol: "Te", period: 5 },
+                { name: "Polonio", symbol: "Po", period: 6 },
+                { name: "Livermorio", symbol: "Lv", period: 7 }
+              ]
+            },
+            // --- FIN DE GRUPOS AÑADIDOS ---
+            { levelName: "Grupo 17: Halógenos",
+              group: 17,
+              elements: [
+                { name: "Flúor", symbol: "F", period: 2 },
+                { name: "Cloro", symbol: "Cl", period: 3 },
+                { name: "Bromo", symbol: "Br", period: 4 },
+                { name: "Yodo", symbol: "I", period: 5 },
+                { name: "Astato", symbol: "At", period: 6 }
+              ]
+            },
+            { levelName: "Grupo 18: Gases Nobles",
+              group: 18,
+              elements: [
+                { name: "Helio", symbol: "He", period: 1 },
+                { name: "Neón", symbol: "Ne", period: 2 },
+                { name: "Argón", symbol: "Ar", period: 3 },
+                { name: "Kriptón", symbol: "Kr", period: 4 },
+                { name: "Xenón", symbol: "Xe", period: 5 },
+                { name: "Radón", symbol: "Rn", period: 6 }
+              ]
+            }
+        ];
+
+        // Aplanar todos los elementos para usarlos como distractores
+        const allElements = elementData.flatMap(level => level.elements);
+        const allLevels = elementData.length;
+
+        // --- ESTADO DEL JUEGO ---
+        let currentLevel = 0;
+        let questions = [];
+        let questionIndex = 0;
+        let scores = { team1: 0, team2: 0, team3: 0, team4: 0 };
+        let currentTurn = 1; // 1, 2, 3, o 4
+        let questionsPerLevel = 12; // 4 equipos * 3 preguntas
+        
+        // --- Colores para UI de equipos ---
+        const teamCSS = {
+            1: 'text-cyan-400',
+            2: 'text-orange-400',
+            3: 'text-green-400',
+            4: 'text-pink-400'
+        };
+
+        // --- REFERENCIAS A ELEMENTOS DEL DOM ---
+        const screens = {
+            levelSelect: document.getElementById('level-select-screen'),
+            game: document.getElementById('game-screen'),
+            levelEnd: document.getElementById('level-end-screen')
+        };
+        const levelButtonsContainer = document.getElementById('level-buttons-container');
+        const scoreTeam1 = document.getElementById('score-team1');
+        const scoreTeam2 = document.getElementById('score-team2');
+        const scoreTeam3 = document.getElementById('score-team3');
+        const scoreTeam4 = document.getElementById('score-team4');
+        const levelDisplay = document.getElementById('level-display');
+        const turnIndicator = document.getElementById('turn-indicator');
+        const questionCounter = document.getElementById('question-counter');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container'); // <-- Añadido de nuevo
+        const inputContainer = document.getElementById('input-container'); // <-- Referencia al div
+        const answerInput = document.getElementById('answer-input');
+        const submitAnswerButton = document.getElementById('submit-answer-button');
+        const messagePopup = document.getElementById('message-popup');
+        const messageTitle = document.getElementById('message-title');
+        const messageBody = document.getElementById('message-body');
+        const winnerMessage = document.getElementById('winner-message');
+        const finalScoreTeam1 = document.getElementById('final-score-team1');
+        const finalScoreTeam2 = document.getElementById('final-score-team2');
+        const finalScoreTeam3 = document.getElementById('final-score-team3');
+        const finalScoreTeam4 = document.getElementById('final-score-team4');
+        const nextLevelButton = document.getElementById('next-level-button');
+        const menuButton = document.getElementById('menu-button');
+
+        // --- FUNCIONES DEL JUEGO ---
+
+        /** Inicializa el juego y crea los botones de nivel */
+        function init() {
+            elementData.forEach((level, index) => {
+                const button = document.createElement('button');
+                button.className = "w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-4 px-6 rounded-lg text-lg";
+                button.textContent = `${level.levelName} (Nivel ${index + 1})`;
+                button.onclick = () => startGame(index);
+                levelButtonsContainer.appendChild(button);
+            });
+
+            menuButton.onclick = goToMenu;
+            nextLevelButton.onclick = () => {
+                const nextLevel = currentLevel + 1;
+                if (nextLevel < allLevels) {
+                    startGame(nextLevel);
+                } else {
+                    goToMenu(); // Si no hay más niveles, vuelve al menú
+                }
+            };
+            
+            // --- CAMBIO: Listeners para entrada de texto ---
+            submitAnswerButton.onclick = () => handleTextAnswer();
+            answerInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    handleTextAnswer();
+                }
+            });
+        }
+
+        /** Cambia la pantalla visible */
+        function changeScreen(screenName) {
+            Object.values(screens).forEach(screen => screen.classList.remove('activa'));
+            screens[screenName].classList.add('activa');
+        }
+
+        /** Inicia un nivel del juego */
+        function startGame(levelIndex) {
+            currentLevel = levelIndex;
+            scores = { team1: 0, team2: 0, team3: 0, team4: 0 };
+            questionIndex = 0;
+            currentTurn = 1;
+            
+            generateQuestions();
+            showQuestion();
+            updateScoreboard();
+            changeScreen('game');
+
+            // Configurar botón de siguiente nivel
+            if (currentLevel + 1 >= allLevels) {
+                nextLevelButton.textContent = "Volver al Menú (Fin del Juego)";
+            } else {
+                nextLevelButton.textContent = "Siguiente Nivel";
+            }
+        }
+
+        /** Genera 12 preguntas únicas para el nivel actual (mixtas) */
+        function generateQuestions() {
+            questions = [];
+            const level = elementData[currentLevel];
+            const elements = level.elements;
+            let usedElements = [];
+
+            // --- CAMBIO: 12 tipos de preguntas (6 text, 6 mc) ---
+            const questionTemplates = [
+                'text_symbol', 'text_name', 'text_pos', 
+                'mc_symbol', 'mc_name', 'mc_pos',
+                'text_symbol', 'text_name', 'text_pos', 
+                'mc_symbol', 'mc_name', 'mc_pos'
+            ];
+            shuffleArray(questionTemplates); // Mezcla los tipos de pregunta
+
+            for (let i = 0; i < questionsPerLevel; i++) {
+                let question;
+                let qType = questionTemplates[i];
+                let element;
+
+                // Asegurarse de que el elemento no se haya usado
+                let attempts = 0;
+                do {
+                    element = elements[Math.floor(Math.random() * elements.length)];
+                    attempts++;
+                } while (usedElements.includes(element.symbol) && attempts < 50); // Evitar bucle infinito si se acaban
+                usedElements.push(element.symbol);
+
+                // --- Generar tipos de pregunta (con opciones y texto) ---
+                
+                if (qType === 'text_symbol') {
+                    question = { type: 'text', text: `Escribe el SÍMBOLO de "${element.name}":`, correct: element.symbol };
+                } else if (qType === 'text_name') {
+                    question = { type: 'text', text: `Escribe el NOMBRE del elemento con símbolo "${element.symbol}":`, correct: element.name };
+                } else if (qType === 'text_pos') {
+                    // Lógica posicional
+                    const posIndex = Math.floor(Math.random() * (elements.length - 1)) + 1; // Índices 1 a (length-1)
+                    const posElement = elements[posIndex];
+                    const ordinal = `${posIndex + 1}º`; // Array 0-indexado -> 1º, 2º, 3º
+                    question = { type: 'text', text: `Escribe el NOMBRE del ${ordinal} elemento del ${level.levelName}:`, correct: posElement.name };
+                    if (!usedElements.includes(posElement.symbol)) usedElements.push(posElement.symbol);
+                
+                } else if (qType === 'mc_symbol') {
+                    question = { type: 'mc', text: `¿Cuál es el símbolo de "${element.name}"?`, correct: element.symbol, options: getDistractors(element, 'symbol') };
+                } else if (qType === 'mc_name') {
+                    question = { type: 'mc', text: `¿Qué elemento tiene el símbolo "${element.symbol}"?`, correct: element.name, options: getDistractors(element, 'name') };
+                } else { // 'mc_pos'
+                    // Lógica posicional
+                    const posIndex = Math.floor(Math.random() * (elements.length - 1)) + 1;
+                    const posElement = elements[posIndex];
+                    const ordinal = `${posIndex + 1}º`;
+                    question = { type: 'mc', text: `¿Cuál es el ${ordinal} elemento del ${level.levelName}?`, correct: posElement.name, options: getDistractors(posElement, 'name') };
+                    if (!usedElements.includes(posElement.symbol)) usedElements.push(posElement.symbol);
+                }
+                questions.push(question);
+            }
+        }
+
+        /** Obtiene 3 distractores + 1 respuesta correcta (AÑADIDA DE NUEVO) */
+        function getDistractors(element, answerType) {
+            let options = [];
+            const correctAnswer = element[answerType];
+            options.push(correctAnswer);
+
+            while (options.length < 4) {
+                const randomElement = allElements[Math.floor(Math.random() * allElements.length)];
+                const distractor = randomElement[answerType];
+                
+                // Asegurarse de que el distractor no sea la respuesta correcta ni esté ya en las opciones
+                if (distractor !== correctAnswer && !options.includes(distractor)) {
+                    options.push(distractor);
+                }
+            }
+            return shuffleArray(options);
+        }
+
+        /** Muestra la pregunta actual y el tipo de input correcto */
+        function showQuestion() {
+            if (questionIndex >= questionsPerLevel) {
+                endLevel();
+                return;
+            }
+
+            const q = questions[questionIndex];
+            questionText.textContent = q.text;
+            questionCounter.textContent = `Pregunta ${questionIndex + 1} / ${questionsPerLevel}`;
+            
+            // Actualizar indicador de turno
+            turnIndicator.textContent = `Turno del Equipo ${currentTurn}`;
+            turnIndicator.className = `text-2xl font-bold ${teamCSS[currentTurn]} transition-colors duration-300`;
+
+            // --- CAMBIO: Mostrar/ocultar input según el tipo de pregunta ---
+            if (q.type === 'text') {
+                inputContainer.style.display = 'block';
+                optionsContainer.style.display = 'none';
+                answerInput.value = '';
+                answerInput.disabled = false;
+                submitAnswerButton.disabled = false;
+                answerInput.focus();
+            } else { // 'mc'
+                inputContainer.style.display = 'none';
+                optionsContainer.style.display = 'grid'; // Asegurarse que es grid
+                optionsContainer.innerHTML = ''; // Limpiar botones anteriores
+                
+                q.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = "option-btn w-full bg-gray-700 hover:bg-blue-600 text-white font-semibold py-4 px-5 rounded-lg text-lg text-center";
+                    button.textContent = option;
+                    button.onclick = () => handleMCAnswer(option); // <-- Llama al handler de MC
+                    optionsContainer.appendChild(button);
+                });
+            }
+        }
+
+        /** Maneja la respuesta de ENTRADA DE TEXTO */
+        function handleTextAnswer() {
+            // Deshabilitar input temporalmente
+            submitAnswerButton.disabled = true;
+            answerInput.disabled = true;
+
+            const q = questions[questionIndex];
+            const submittedAnswer = answerInput.value.trim();
+            const isCorrect = (submittedAnswer.toLowerCase() === q.correct.toLowerCase());
+
+            if (isCorrect) {
+                scores['team' + currentTurn]++;
+                showMessage("¡Correcto!", `El Equipo ${currentTurn} gana 1 punto.`, 'correct');
+            } else {
+                showMessage("¡Incorrecto!", `La respuesta correcta era "${q.correct}".`, 'incorrect');
+            }
+
+            updateScoreboard();
+            setTimeout(nextTurn, 1500); // 1.5 segundos de pausa
+        }
+
+        /** Maneja la respuesta de OPCIÓN MÚLTIPLE */
+        function handleMCAnswer(selectedOption) {
+            // Deshabilitar todos los botones de opción
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach(button => button.disabled = true);
+
+            const q = questions[questionIndex];
+            const isCorrect = (selectedOption === q.correct);
+
+            if (isCorrect) {
+                scores['team' + currentTurn]++;
+                showMessage("¡Correcto!", `El Equipo ${currentTurn} gana 1 punto.`, 'correct');
+            } else {
+                showMessage("¡Incorrecto!", `La respuesta correcta era "${q.correct}".`, 'incorrect');
+            }
+            updateScoreboard();
+            setTimeout(nextTurn, 1500); // 1.5 segundos de pausa
+        }
+
+        /** Pasa al siguiente turno o finaliza el nivel */
+        function nextTurn() {
+            messagePopup.classList.add('hidden');
+            
+            // Avanzar turno
+            currentTurn++;
+            if (currentTurn > 4) {
+                currentTurn = 1; // Reiniciar a Equipo 1
+            }
+            questionIndex++;
+            
+            showQuestion(); // Muestra la siguiente o termina el nivel
+        }
+
+        /** Muestra el popup de mensaje */
+        function showMessage(title, body, type) {
+            messageTitle.textContent = title;
+            messageBody.textContent = body;
+            
+            if (type === 'correct') {
+                messageTitle.className = "text-3xl font-bold mb-4 text-green-400";
+            } else {
+                messageTitle.className = "text-3xl font-bold mb-4 text-red-400";
+            }
+            messagePopup.classList.remove('hidden');
+        }
+
+        /** Actualiza el marcador visible */
+        function updateScoreboard() {
+            scoreTeam1.textContent = scores.team1;
+            scoreTeam2.textContent = scores.team2;
+            scoreTeam3.textContent = scores.team3;
+            scoreTeam4.textContent = scores.team4;
+            levelDisplay.textContent = currentLevel + 1;
+        }
+
+        /** Finaliza el nivel y muestra al ganador */
+        function endLevel() {
+            finalScoreTeam1.textContent = scores.team1;
+            finalScoreTeam2.textContent = scores.team2;
+            finalScoreTeam3.textContent = scores.team3;
+            finalScoreTeam4.textContent = scores.team4;
+
+            // Encontrar ganador(es)
+            let maxScore = -1;
+            let winners = [];
+            for (let i = 1; i <= 4; i++) {
+                const score = scores['team' + i];
+                if (score > maxScore) {
+                    maxScore = score;
+                    winners = [i]; // Nuevo puntaje más alto
+                } else if (score === maxScore) {
+                    winners.push(i); // Empate
+                }
+            }
+
+            if (winners.length === 1) {
+                winnerMessage.textContent = `¡El Equipo ${winners[0]} gana el nivel!`;
+                winnerMessage.className = `text-2xl font-semibold ${teamCSS[winners[0]]} mb-6`;
+            } else if (winners.length > 1) {
+                 winnerMessage.textContent = `¡Empate entre Equipos ${winners.join(' y ')}!`;
+                 winnerMessage.className = "text-2xl font-semibold text-gray-300 mb-6";
+            } else {
+                 winnerMessage.textContent = "Fin del Nivel"; // Caso improbable
+                 winnerMessage.className = "text-2xl font-semibold text-gray-300 mb-6";
+            }
+            
+            changeScreen('levelEnd');
+        }
+
+        /** Vuelve a la pantalla de selección de nivel */
+        function goToMenu() {
+            changeScreen('levelSelect');
+        }
+
+        /** Función para mezclar arrays (Fisher-Yates) */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- INICIAR EL SCRIPT ---
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
